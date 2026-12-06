@@ -14,16 +14,21 @@ public class HandManager : MonoBehaviour
     
     
     void Awake()
+{
+    if (instance != null && instance != this)
     {
-        instance = this;
-        foreach (GameObject icon in AllHandIcons)
-        {
-            if (icon != null)
-            {
-                icon.SetActive(false);
-            }
-        }
+        Debug.LogError("HandManagerが複数存在します");
+        return;
     }
+
+    instance = this;
+
+    foreach (GameObject icon in AllHandIcons)
+    {
+        if (icon != null)
+            icon.SetActive(false);
+    }
+}
     private static int GetSideIndex(bool isBlack)
     {
         return isBlack ? 1 : 0;
@@ -45,10 +50,24 @@ public class HandManager : MonoBehaviour
         }
         AllHandIcons[index].SetActive(active);
     }
+    void RefreshHandIcon(PieceType type, bool isBlack)
+    {
+        int index = (isBlack ? 7 : 0) + (int)type;
+
+        if (index < 0 || index >= AllHandIcons.Length)
+            return;
+
+        if (AllHandIcons[index] == null)
+            return;
+
+        int side = isBlack ? 1 : 0;
+        int count = Mochigoma[side, (int)type];
+
+        AllHandIcons[index].SetActive(count > 0);
+    }
     public static void Add(koma_hontai koma, bool isBlack)
     {
-        if (koma == null)
-            return;
+        if (koma == null)   return;
         koma.isBlack = isBlack;
         koma.isPromoted = false;
         int side = GetSideIndex(isBlack);
@@ -138,6 +157,7 @@ public class HandManager : MonoBehaviour
         koma.transform.position = new Vector3(x - 5, y - 5, 0);
 
         return true;
+        //RefreshHandIcon(koma.pieceType, isBlack);
     }
     public GameObject GetHandIcon(PieceType type, bool black)
     {
@@ -194,4 +214,6 @@ public class HandManager : MonoBehaviour
         }
         return false;
     }
+
+    
 }

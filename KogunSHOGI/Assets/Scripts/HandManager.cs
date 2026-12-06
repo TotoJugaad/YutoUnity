@@ -14,21 +14,21 @@ public class HandManager : MonoBehaviour
     
     
     void Awake()
-{
-    if (instance != null && instance != this)
     {
-        Debug.LogError("HandManagerが複数存在します");
-        return;
-    }
+        if (instance != null && instance != this)
+        {
+            Debug.LogError("HandManagerが複数存在します");
+            return;
+        }
 
-    instance = this;
+        instance = this;
 
-    foreach (GameObject icon in AllHandIcons)
-    {
-        if (icon != null)
+        foreach (GameObject icon in AllHandIcons)
+        {
+            if (icon != null)
             icon.SetActive(false);
+        }
     }
-}
     private static int GetSideIndex(bool isBlack)
     {
         return isBlack ? 1 : 0;
@@ -106,6 +106,18 @@ public class HandManager : MonoBehaviour
     {
         if (koma == null)
             return false;
+
+        if(x<1 || x>9 || y<1 || y>9)
+        {
+            Debug.LogWarning("配置位置が盤外です");
+            return false;
+        }
+
+        if(BoardManager.board[x - 1, y - 1] != null)
+        {
+            Debug.LogWarning("配置先には駒があります");
+            return false;
+        }
 
         int side = GetSideIndex(koma.isBlack);
         int type = (int)koma.pieceType;
@@ -214,6 +226,20 @@ public class HandManager : MonoBehaviour
         }
         return false;
     }
+    public static void ResetHands()
+    {
+        System.Array.Clear(Mochigoma, 0, Mochigoma.Length);
 
-    
+        blackHand.Clear();
+        whiteHand.Clear();
+
+        if (instance != null)
+        {
+            foreach (GameObject icon in instance.AllHandIcons)
+            {
+                if (icon != null)
+                    icon.SetActive(false);
+            }
+        }
+    }
 }

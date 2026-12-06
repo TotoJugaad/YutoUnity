@@ -53,7 +53,21 @@ public class koma_hontai : MonoBehaviour
         new Vector2Int(1, -1),
         new Vector2Int(-1, -1)
     };
-    // Directions for pieces that can move multiple squares in a straight line
+    private static readonly Vector2Int[] addHorseSteps =
+    {
+        new Vector2Int(0, 1),
+        new Vector2Int(0, -1),
+        new Vector2Int(1, 0),
+        new Vector2Int(-1, 0)
+    };
+
+    private static readonly Vector2Int[] addDragonSteps =
+    {
+        new Vector2Int(1, 1),
+        new Vector2Int(1, -1),
+        new Vector2Int(-1, 1),
+        new Vector2Int(-1, -1)
+    };
     private static readonly Vector2Int[] rookDirections =
     {
         new Vector2Int(1, 0),
@@ -178,6 +192,25 @@ public class koma_hontai : MonoBehaviour
             }
         }
         Debug.Log($"dx={dx}, dy={dy}");
+        if (isPromoted)
+        {
+            switch (pieceType){
+                case PieceType.Pawn:
+                case PieceType.Lance:
+                case PieceType.Knight:
+                case PieceType.Silver:
+                    return MatchMove(goldMoves, dx, dy);
+
+                case PieceType.Bishop:
+                    return CanSlide(bishopDirections, newX, newY) 
+                    || MatchMove(addHorseSteps, dx, dy);
+            
+                case PieceType.Rook:
+                    return CanSlide(rookDirections, newX, newY)
+                    || MatchMove(addDragonSteps, dx, dy);
+            }
+            
+        }
         switch (pieceType)
         {
             case PieceType.Pawn:
@@ -210,20 +243,27 @@ public class koma_hontai : MonoBehaviour
         }
         
     }
-    public void Capture(koma_hontai target)
+    public bool Capture(koma_hontai target)
     {
+        if (target == null || target == this)
+            return false;
+        if(target.pieceType == PieceType.King)
+        {
+            Debug.Log("王を取ることはできません");
+            return false;
+        }
+        if(target.x<1 || target.x>9 || target.y<1 || target.y>9)
+        {
+            Debug.Log("盤外の駒は取れません");
+            return false;
+        }
         // 盤から消す
         BoardManager.board[target.x - 1, target.y - 1] = null;
-
-        // 成り解除
-        target.isPromoted = false;
-
-        // 所有者変更
-        target.isBlack = isBlack;
-
         // 持ち駒へ
         HandManager.Add(target, isBlack);
         
         target.gameObject.SetActive(false);
+
+        return true;
     }
 }

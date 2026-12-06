@@ -9,11 +9,23 @@ public class BoardManager : MonoBehaviour
     public static koma_hontai selectedKoma;
     public static bool isWaitingForMoveClick;
     public HandManager handManager;
+    public static bool isBlackTurn = true;
     Camera mainCamera;
 
     void Awake()
     {
         mainCamera = Camera.main;
+    }
+    void Start()
+    {
+        if (handManager == null)
+            handManager = HandManager.instance;
+
+        if (handManager == null)
+            handManager = FindAnyObjectByType<HandManager>();
+
+        if (handManager == null)
+            Debug.LogError("HandManagerが見つかりません");
     }
     void Update()
     {
@@ -41,7 +53,7 @@ public class BoardManager : MonoBehaviour
 
         // 持ち駒アイコンをクリックした場合
         if (hit != null &&
-        handManager.TrySelectHandIcon(hit.gameObject))
+            handManager != null)
         {
             return;
         }
@@ -64,10 +76,13 @@ public class BoardManager : MonoBehaviour
         {
             if (hit != null)
             {
-                selectedKoma = hit.GetComponent<koma_hontai>();
+                koma_hontai clickedKoma = hit.GetComponent<koma_hontai>();
 
-                if (selectedKoma != null)
+                if(clickedKoma != null && clickedKoma.isBlack == isBlackTurn)
+                {
+                    selectedKoma = clickedKoma;
                     Debug.Log(selectedKoma.pieceType + "を選択");
+                }
             }
 
             return;
@@ -75,16 +90,33 @@ public class BoardManager : MonoBehaviour
         // 盤上の駒を移動する場合
         if (selectedKoma.CanMove(x, y))
         {
+            if (hit != null)
+            {
+                koma_hontai clickedKoma = hit.GetComponent<koma_hontai>();
+
+                if(clickedKoma != null && clickedKoma.isBlack == isBlackTurn)
+                {
+                    selectedKoma = clickedKoma;
+                    Debug.Log(selectedKoma.pieceType + "を再選択");
+                    return;
+                }
+            }
             koma_hontai target = board[x - 1, y - 1];
 
             if (target != null)
             {
-                selectedKoma.Capture(target);
+                if (!selectedKoma.Capture(target))
+                {
+                    selectedKoma = null;
+                    Debug.Log("王を取りました");
+                    return;
+                }
                 Debug.Log("駒を取りました: " + target.pieceType);
             }
 
             selectedKoma.Move(x, y);
             Debug.Log("移動成功: " + x + "," + y);
+            isBlackTurn = !isBlackTurn;
         }
         else
         {
@@ -116,6 +148,9 @@ public class BoardManager : MonoBehaviour
         if (HandManager.Release(koma, x, y))
         {
             selectedHandPiece = PieceType.Unselected;
+
+            isBlackTurn = !isBlackTurn;
+
             Debug.Log($"持ち駒を配置: {koma.pieceType} ({x},{y})");
         }
     }

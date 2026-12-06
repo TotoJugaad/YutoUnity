@@ -7,6 +7,9 @@ public class place_koma : MonoBehaviour
 
     void Start()
     {
+        System.Array.Clear(BoardManager.board, 0, BoardManager.board.Length);
+        HandManager.ResetHands();
+        
         for (int i = 1; i <= 9; i++)
         {
         Spawn(i,3, PieceType.Pawn, true,(int)KomaData.PieceImage.BlackPawn);

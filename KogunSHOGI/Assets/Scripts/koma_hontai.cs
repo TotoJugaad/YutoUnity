@@ -316,7 +316,7 @@ public class koma_hontai : MonoBehaviour
         }
         if (!HandManager.Add(target, isBlack))
         {
-            Debug.LogError("");
+            Debug.LogError("持ち駒の登録に失敗しました");
             return false;
         }
         // 盤から消す

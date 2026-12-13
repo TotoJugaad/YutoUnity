@@ -107,6 +107,15 @@ public class koma_hontai : MonoBehaviour
 
     public void ImageSet(int index)
     {
+        if(sr == null)
+        {
+            sr = GetComponent<SpriteRenderer>();
+        }
+        if (KomaData.Images == null || index < 0 || index >= KomaData.Images.Length)
+        {
+            Debug.LogWarning("駒画像を取得できません" + index);
+            return;
+        }
         sr.sprite = KomaData.Images[index];
     }
     
@@ -243,6 +252,48 @@ public class koma_hontai : MonoBehaviour
         }
         
     }
+    // 敵陣にいるかどうか
+    bool IsEnemyCamp(int rank)
+    {
+        return isBlack ? rank >= 7 : rank <= 3;
+    }
+
+    // 成ることができる駒か
+    bool CanPromotePiece()
+    {
+        return pieceType == PieceType.Pawn ||
+               pieceType == PieceType.Lance ||
+               pieceType == PieceType.Knight ||
+               pieceType == PieceType.Silver ||
+               pieceType == PieceType.Bishop ||
+               pieceType == PieceType.Rook;
+    }
+
+    // 移動前または移動後に敵陣にいれば成れる
+    public bool CanPromoteFrom(int oldY, int newY)
+    {
+        if (isPromoted || !CanPromotePiece())
+            return false;
+
+        return IsEnemyCamp(oldY) || IsEnemyCamp(newY);
+    }
+
+    // 成らなければ動けなくなるか
+    public bool MustPromoteAt(int newY)
+    {
+        if (pieceType == PieceType.Pawn ||
+            pieceType == PieceType.Lance)
+        {
+            return isBlack ? newY == 9 : newY == 1;
+        }
+
+        if (pieceType == PieceType.Knight)
+        {
+            return isBlack ? newY >= 8 : newY <= 2;
+        }
+
+        return false;
+    }
     public bool Capture(koma_hontai target)
     {
         if (target == null || target == this)
@@ -265,5 +316,76 @@ public class koma_hontai : MonoBehaviour
         target.gameObject.SetActive(false);
 
         return true;
+    }
+    public bool Promote()
+    {
+        if (isPromoted || !CanPromotePiece())
+            return false;
+
+        int index = -1;
+
+        if (isBlack)
+        {
+            switch (pieceType)
+            {
+                case PieceType.Pawn:
+                    index = (int)KomaData.PieceImage.BlackPromPawn;
+                    break;
+                case PieceType.Lance:
+                    index = (int)KomaData.PieceImage.BlackPromLance;
+                    break;
+                case PieceType.Knight:
+                    index = (int)KomaData.PieceImage.BlackPromKnight;
+                    break;
+                case PieceType.Silver:
+                    index = (int)KomaData.PieceImage.BlackPromSilver;
+                    break;
+                case PieceType.Bishop:
+                    index = (int)KomaData.PieceImage.BlackHorse;
+                    break;
+                case PieceType.Rook:
+                    index = (int)KomaData.PieceImage.BlackDragon;
+                    break;
+            }
+        }
+        else
+        {
+            switch (pieceType)
+            {
+                case PieceType.Pawn:
+                    index = (int)KomaData.PieceImage.WhitePromPawn;
+                    break;
+                case PieceType.Lance:
+                    index = (int)KomaData.PieceImage.WhitePromLance;
+                    break;
+                case PieceType.Knight:
+                    index = (int)KomaData.PieceImage.WhitePromKnight;
+                    break;
+                case PieceType.Silver:
+                    index = (int)KomaData.PieceImage.WhitePromSilver;
+                    break;
+                case PieceType.Bishop:
+                    index = (int)KomaData.PieceImage.WhiteHorse;
+                    break;
+                case PieceType.Rook:
+                    index = (int)KomaData.PieceImage.WhiteDragon;
+                    break;
+            }
+        }
+
+        if (index < 0)
+            return false;
+
+        isPromoted = true;
+        ImageSet(index);
+
+        Debug.Log(pieceType + "が成りました");
+        return true;
+    }
+    public void Demote()
+    {
+        isPromoted = false;
+        int index = isBlack ? (int)pieceType : 15 + (int)pieceType;
+        ImageSet(index);
     }
 }

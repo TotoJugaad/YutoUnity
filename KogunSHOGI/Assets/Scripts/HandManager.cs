@@ -69,7 +69,7 @@ public class HandManager : MonoBehaviour
     {
         if (koma == null)   return;
         koma.isBlack = isBlack;
-        koma.isPromoted = false;
+        koma.Demote();
         int side = GetSideIndex(isBlack);
         int type = (int)koma.pieceType;
 
@@ -169,7 +169,6 @@ public class HandManager : MonoBehaviour
         koma.transform.position = new Vector3(x - 5, y - 5, 0);
 
         return true;
-        //RefreshHandIcon(koma.pieceType, isBlack);
     }
     public GameObject GetHandIcon(PieceType type, bool black)
     {

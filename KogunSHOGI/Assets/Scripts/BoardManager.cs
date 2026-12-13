@@ -11,6 +11,7 @@ public class BoardManager : MonoBehaviour
     public HandManager handManager;
     public static bool isBlackTurn = true;
     Camera mainCamera;
+    private koma_hontai promotionCandidate;
 
     void Awake()
     {
@@ -29,6 +30,11 @@ public class BoardManager : MonoBehaviour
     }
     void Update()
     {
+        if (promotionCandidate != null)
+        {
+            HandlePromotionchoice();
+            return;
+        }
         if (mainCamera == null)
         {
             Debug.LogError("MainCameraが見つかりません");
@@ -55,7 +61,10 @@ public class BoardManager : MonoBehaviour
         if (hit != null &&
             handManager != null)
         {
-            return;
+            if (handManager.TrySelectHandIcon(hit.gameObject))
+            {
+                return;
+            }
         }
     
         int x = Mathf.RoundToInt(worldPos.x + 5);
@@ -76,7 +85,7 @@ public class BoardManager : MonoBehaviour
         {
             if (hit != null)
             {
-                koma_hontai clickedKoma = hit.GetComponent<koma_hontai>();
+                koma_hontai clickedKoma = hit.GetComponentInParent<koma_hontai>();
 
                 if(clickedKoma != null && clickedKoma.isBlack == isBlackTurn)
                 {
@@ -87,12 +96,23 @@ public class BoardManager : MonoBehaviour
 
             return;
         }
+        if(hit != null)
+        {
+            koma_hontai clickedKoma = hit.GetComponentInParent<koma_hontai>();
+
+            if(clickedKoma != null && clickedKoma.isBlack == isBlackTurn)
+            {
+                selectedKoma = clickedKoma;
+                Debug.Log(selectedKoma.pieceType + "を再選択");
+                return;
+            }
+        }
         // 盤上の駒を移動する場合
         if (selectedKoma.CanMove(x, y))
         {
             if (hit != null)
             {
-                koma_hontai clickedKoma = hit.GetComponent<koma_hontai>();
+                koma_hontai clickedKoma = hit.GetComponentInParent<koma_hontai>();
 
                 if(clickedKoma != null && clickedKoma.isBlack == isBlackTurn)
                 {
@@ -114,15 +134,55 @@ public class BoardManager : MonoBehaviour
                 Debug.Log("駒を取りました: " + target.pieceType);
             }
 
-            selectedKoma.Move(x, y);
-            Debug.Log("移動成功: " + x + "," + y);
-            isBlackTurn = !isBlackTurn;
+            koma_hontai movedKoma = selectedKoma;
+            int oldY = movedKoma.y;
+            movedKoma.Move(x, y);
+            Debug.Log("移動成功: " + movedKoma.pieceType + " (" + movedKoma.x + "," + movedKoma.y + ")");
+            selectedKoma = null;
+            if (movedKoma.CanPromoteFrom(oldY, y))
+            {
+                if (movedKoma.MustPromoteAt(y))
+                {
+                    movedKoma.Promote();
+                    isBlackTurn = !isBlackTurn;
+                }
+                else
+                {
+                    promotionCandidate = movedKoma;
+                    Debug.Log("成りますか?(y/n)");
+                }
+            }
+            else
+            {
+                isBlackTurn = !isBlackTurn;
+            }
+            return;
         }
         else
         {
             Debug.Log("CanMove = false");
         }
         selectedKoma = null;
+    }
+    
+    void HandlePromotionchoice()
+    {
+        if (Keyboard.current == null)
+        return;
+
+        if (Keyboard.current.yKey.wasPressedThisFrame)
+        {
+            promotionCandidate.Promote();
+            promotionCandidate = null;
+            isBlackTurn = !isBlackTurn;
+            Debug.Log("成りました");
+        }
+        else if (Keyboard.current.nKey.wasPressedThisFrame)
+        {
+            promotionCandidate = null;
+            isBlackTurn = !isBlackTurn;
+            Debug.Log("成りませんでした");
+        }
     }
     void DropHandPiece(int x, int y)
     {

@@ -188,17 +188,6 @@ public class HandManager : MonoBehaviour
 
         return true;
     }
-    public GameObject GetHandIcon(PieceType type, bool black)
-    {
-        int index = (black ? 7 : 0) + (int)type;
-        if (index < 0 || index >= AllHandIcons.Length)
-        {
-            Debug.LogWarning("アイコン番号が範囲外です");
-            return null;
-        }
-
-        return AllHandIcons[index];
-    }
     public static koma_hontai GetHandPiece(PieceType type, bool isBlack)
     {
         List<koma_hontai> hand = isBlack ? blackHand : whiteHand;

@@ -105,18 +105,24 @@ public class koma_hontai : MonoBehaviour
         sr = GetComponent<SpriteRenderer>();
     }
 
-    public void ImageSet(int index)
+    public bool ImageSet(int index)
     {
         if(sr == null)
         {
             sr = GetComponent<SpriteRenderer>();
         }
+        if (sr == null)
+        {
+            Debug.LogError("SpriteRendererが見つかりません");
+            return false;
+        }
         if (KomaData.Images == null || index < 0 || index >= KomaData.Images.Length)
         {
             Debug.LogWarning("駒画像を取得できません" + index);
-            return;
+            return false;
         }
         sr.sprite = KomaData.Images[index];
+        return true;
     }
     
     public void Move(int newX, int newY)
@@ -376,8 +382,8 @@ public class koma_hontai : MonoBehaviour
         if (index < 0)
             return false;
 
-        isPromoted = true;
-        ImageSet(index);
+        if (!ImageSet(index))
+            isPromoted = true;
 
         Debug.Log(pieceType + "が成りました");
         return true;

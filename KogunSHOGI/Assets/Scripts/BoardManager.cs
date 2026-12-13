@@ -186,6 +186,12 @@ public class BoardManager : MonoBehaviour
     }
     void DropHandPiece(int x, int y)
     {
+        if (selectedHandBlack != isBlackTurn)
+        {
+            Debug.Log("相手のコマは打てません");
+            selectedHandPiece = PieceType.Unselected;
+            return;
+        }
         // すでに駒がある場所には打てない
         if (board[x - 1, y - 1] != null)
         {

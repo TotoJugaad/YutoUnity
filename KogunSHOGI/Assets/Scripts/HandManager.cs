@@ -170,11 +170,7 @@ public class HandManager : MonoBehaviour
 
         if (instance != null)
         {
-            instance.SetHandIconActive(
-                koma.pieceType,
-                koma.isBlack,
-                Mochigoma[side, type] > 0
-            );
+            instance.RefreshHandIcon(koma.pieceType, koma.isBlack);
         }
         else
         {

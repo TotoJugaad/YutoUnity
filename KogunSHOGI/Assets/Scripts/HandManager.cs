@@ -52,54 +52,76 @@ public class HandManager : MonoBehaviour
     }
     void RefreshHandIcon(PieceType type, bool isBlack)
     {
-        int index = (isBlack ? 7 : 0) + (int)type;
+        int typeIndex = (int)type;
 
-        if (index < 0 || index >= AllHandIcons.Length)
+        if (typeIndex < 0 || typeIndex >= 7)
+        {
+            Debug.LogWarning("不正な駒の種類です: " + type);
             return;
+        }
 
-        if (AllHandIcons[index] == null)
+        int index = (isBlack ? 7 : 0) + typeIndex;
+        if (index >= AllHandIcons.Length || AllHandIcons[index] == null)
+        {
+            Debug.LogWarning("持ち駒アイコンがあいrません: " + index);
             return;
+        }
 
         int side = isBlack ? 1 : 0;
         int count = Mochigoma[side, (int)type];
 
         AllHandIcons[index].SetActive(count > 0);
+
+        Debug.Log(
+            $"[HandIcon] {type} / " +
+            $"{(isBlack ? "先手" : "後手")} / " +
+            $"枚数:{count} / " +
+            $"表示:{AllHandIcons[index].activeSelf}"
+        );
     }
-    public static void Add(koma_hontai koma, bool isBlack)
+    public static bool Add(koma_hontai koma, bool isBlack)
     {
-        if (koma == null)   return;
+        if (koma == null)   return false;
+
         koma.isBlack = isBlack;
         koma.Demote();
+
         int side = GetSideIndex(isBlack);
         int type = (int)koma.pieceType;
 
         if (type < 0 || type >= 7)
         {
             Debug.LogWarning("持ち駒にできない駒です: " + koma.pieceType);
-            return;
+            return false;
+        }
+        if (instance == null)
+        {
+            Debug.LogError("HandManager.instance がありません");
+            return false;
         }
 
+        List<koma_hontai> hand = isBlack ? blackHand : whiteHand;
+        if (hand.Contains(koma))
+        {
+            Debug.LogWarning("すでに持ち駒リストに存在します: " + koma.pieceType);
+            return false;
+        }
+        int side = GetSideIndex(isBlack);
+        
+        koma.isBlack = isBlack;
+        koma.Demote();
+
+        hand.Add(koma);
         Mochigoma[side, type]++;
 
-        // 実体をリストに保管
-        if (isBlack)
-            blackHand.Add(koma);
-        else
-            whiteHand.Add(koma);
+        instance.RefreshHandIcon(koma.pieceType, isBlack);
+        Debug.Log(
+            $"[HandAdd] {koma.pieceType} / " +
+            $"{(isBlack ? "先手" : "後手")} / " +
+            $"合計:{Mochigoma[side, type]}"
+        );
 
-        // 枚数に応じてアイコンを表示
-        if (instance != null)
-        {
-            instance.SetHandIconActive(
-                koma.pieceType,
-                isBlack,
-                Mochigoma[side, type] > 0
-            );
-        }
-        else
-        {
-        Debug.LogError("HandManager.instance がありません");
-        }
+        return true;    
     }
 
     public static bool Release(koma_hontai koma, int x, int y)

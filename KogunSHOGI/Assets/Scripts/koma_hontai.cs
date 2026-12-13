@@ -314,6 +314,11 @@ public class koma_hontai : MonoBehaviour
             Debug.Log("盤外の駒は取れません");
             return false;
         }
+        if (!HandManager.Add(target, isBlack))
+        {
+            Debug.LogError("");
+            return false;
+        }
         // 盤から消す
         BoardManager.board[target.x - 1, target.y - 1] = null;
         // 持ち駒へ

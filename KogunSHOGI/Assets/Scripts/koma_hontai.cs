@@ -388,7 +388,8 @@ public class koma_hontai : MonoBehaviour
             return false;
 
         if (!ImageSet(index))
-            isPromoted = true;
+            return false;
+        isPromoted = true;
 
         Debug.Log(pieceType + "が成りました");
         return true;

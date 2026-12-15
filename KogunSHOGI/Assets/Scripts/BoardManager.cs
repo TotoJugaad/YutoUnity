@@ -7,7 +7,6 @@ public class BoardManager : MonoBehaviour
     public static bool selectedHandBlack;
     public static koma_hontai[,] board = new koma_hontai[9, 9];
     public static koma_hontai selectedKoma;
-    public static bool isWaitingForMoveClick;
     public HandManager handManager;
     public static bool isBlackTurn = true;
     Camera mainCamera;
@@ -110,17 +109,6 @@ public class BoardManager : MonoBehaviour
         // 盤上の駒を移動する場合
         if (selectedKoma.CanMove(x, y))
         {
-            if (hit != null)
-            {
-                koma_hontai clickedKoma = hit.GetComponentInParent<koma_hontai>();
-
-                if(clickedKoma != null && clickedKoma.isBlack == isBlackTurn)
-                {
-                    selectedKoma = clickedKoma;
-                    Debug.Log(selectedKoma.pieceType + "を再選択");
-                    return;
-                }
-            }
             koma_hontai target = board[x - 1, y - 1];
 
             if (target != null)

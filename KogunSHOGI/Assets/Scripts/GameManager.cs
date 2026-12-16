@@ -17,7 +17,7 @@ public class GameManager : MonoBehaviour
     
     public void ChangeToScene(string sceneName)
     {
-        Debug.Log("Changing scene to: " + sceneName);
+        Debug.Log("シーンを変えています: " + sceneName);
         UnityEngine.SceneManagement.SceneManager.LoadScene(sceneName);
     }
     public void ChangeBooleanValue(string variableName)

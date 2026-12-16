@@ -71,4 +71,3 @@ public class place_koma : MonoBehaviour
         BoardManager.board[x-1,y-1] = koma;
     }
 }
-//

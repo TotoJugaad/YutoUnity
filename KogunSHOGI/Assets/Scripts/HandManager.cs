@@ -106,7 +106,6 @@ public class HandManager : MonoBehaviour
             Debug.LogWarning("すでに持ち駒リストに存在します: " + koma.pieceType);
             return false;
         }
-        int side = GetSideIndex(isBlack);
         
         koma.isBlack = isBlack;
         koma.Demote();

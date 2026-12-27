@@ -58,8 +58,15 @@ public class place_koma : MonoBehaviour
 
         koma_hontai koma = 
             obj.GetComponent<koma_hontai>();
-
-        koma.ImageSet(spriteIndex);
+        if (koma == null)
+        {
+            Debug.LogError("koma_hontaiが見つかりません");
+            Destroy(obj);
+            return;
+        }   if(!koma.ImageSet(spriteIndex))
+        {
+            Debug.LogError($"駒画像の設定に失敗:{pieceType} 座標: ({x},{y}), SpriteIndex: {spriteIndex}");
+        }
         
         koma.x = x;
         koma.y = y;

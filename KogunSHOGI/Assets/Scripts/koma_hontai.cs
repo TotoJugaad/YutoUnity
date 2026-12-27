@@ -116,7 +116,7 @@ public class koma_hontai : MonoBehaviour
             Debug.LogError("SpriteRendererが見つかりません");
             return false;
         }
-        if (KomaData.Images == null || index < 0 || index >= KomaData.Images.Length)
+        if (KomaData.Images == null || index < 0 || index >= KomaData.Images.Length || KomaData.Images[index] == null)
         {
             Debug.LogWarning("駒画像を取得できません" + index);
             return false;

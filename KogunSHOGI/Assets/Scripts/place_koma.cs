@@ -10,7 +10,6 @@ public class place_koma : MonoBehaviour
         BoardManager.selectedKoma = null;
         BoardManager.selectedHandPiece = PieceType.Unselected;
         BoardManager.selectedHandBlack = false;
-        BoardManager.isWaitingForMoveClick = false;
 
         
         System.Array.Clear(BoardManager.board, 0, BoardManager.board.Length);

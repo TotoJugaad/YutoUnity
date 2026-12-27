@@ -74,10 +74,15 @@ public class HandManager : MonoBehaviour
 
         AllHandIcons[index].SetActive(shouldActive);
 
+        SpriteRenderer sr = AllHandIcons[index].GetComponent<SpriteRenderer>();
         Debug.Log(
-            $"[HandIcon] type={type}, side={(isBlack ? "先手" : "後手")}, " +
-            $"枚数:{count}, activeSelf={AllHandIcons[index].activeSelf}, " +
-            $"表示:{AllHandIcons[index].activeInHierarchy}"
+            $"[HandRender] type={type}, " +
+            $"Sprite={(sr.sprite != null ? sr.sprite.name : "NULL")}, " +
+            $"Enabled={sr.enabled}, " +
+            $"Color={sr.color}, " +
+            $"Position={sr.transform.position}, " +
+            $"SortingLayer={sr.sortingLayerName}, " +
+            $"Order={sr.sortingOrder}"
         );
     }
     public static bool Add(koma_hontai koma, bool isBlack)

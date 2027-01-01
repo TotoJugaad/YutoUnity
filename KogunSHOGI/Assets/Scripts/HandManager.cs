@@ -11,10 +11,17 @@ public class HandManager : MonoBehaviour
     public static List<koma_hontai> whiteHand = new List<koma_hontai>();
 
     [SerializeField] private GameObject[] AllHandIcons = new GameObject[14];
+
+    private static int awakeCount = 0;
     
     
     void Awake()
     {
+        Debug.Log(
+        $"[INIT] HandManager Awake実行回数: {awakeCount}, " +
+        $"Object: {name}, Frame: {Time.frameCount}"
+    );
+
         if (instance != null && instance != this)
         {
             Debug.LogError("HandManagerが複数存在します");
@@ -75,6 +82,14 @@ public class HandManager : MonoBehaviour
         AllHandIcons[index].SetActive(shouldActive);
 
         SpriteRenderer sr = AllHandIcons[index].GetComponent<SpriteRenderer>();
+
+        if (sr == null)
+        {
+            Debug.LogError(
+                $"持ち駒アイコンにSpriteRendererがありません: {index}"
+            );
+            return;
+        }
         Debug.Log(
             $"[HandRender] type={type}, " +
             $"Sprite={(sr.sprite != null ? sr.sprite.name : "NULL")}, " +
@@ -110,10 +125,13 @@ public class HandManager : MonoBehaviour
             Debug.LogWarning("すでに持ち駒リストに存在します: " + koma.pieceType);
             return false;
         }
+        bool oldSide = koma.isBlack;
         int side = GetSideIndex(isBlack);
-        koma.isBlack = isBlack;
-        koma.Demote();
-
+        if (!koma.Demote())
+        {
+            koma.isBlack = oldSide;
+            return false;
+        }
         hand.Add(koma);
         Mochigoma[side, type]++;
 

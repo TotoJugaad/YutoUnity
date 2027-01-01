@@ -116,7 +116,7 @@ public class BoardManager : MonoBehaviour
                 if (!selectedKoma.Capture(target))
                 {
                     selectedKoma = null;
-                    Debug.Log("王を取りました");
+                    Debug.Log("コマの捕獲に失敗");
                     return;
                 }
                 Debug.Log("駒を取りました: " + target.pieceType);

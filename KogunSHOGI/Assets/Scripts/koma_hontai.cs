@@ -392,10 +392,17 @@ public class koma_hontai : MonoBehaviour
         Debug.Log(pieceType + "が成りました");
         return true;
     }
-    public void Demote()
+    public bool Demote()
     {
-        isPromoted = false;
         int index = isBlack ? (int)pieceType : 15 + (int)pieceType;
-        ImageSet(index);
+        
+        if (!ImageSet(index))
+        {
+            Debug.LogError("駒の画像設定に失敗");
+            return false;
+        }
+        
+        isPromoted = false;
+        return true;
     }
 }

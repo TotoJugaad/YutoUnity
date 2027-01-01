@@ -6,6 +6,7 @@ public class place_koma : MonoBehaviour
 
     void Start()
     {
+        Debug.Log($"[INIT] place_koma Start: {name}, Frame={Time.frameCount}");
         BoardManager.isBlackTurn = true;
         BoardManager.selectedKoma = null;
         BoardManager.selectedHandPiece = PieceType.Unselected;
@@ -63,9 +64,12 @@ public class place_koma : MonoBehaviour
             Debug.LogError("koma_hontaiが見つかりません");
             Destroy(obj);
             return;
-        }   if(!koma.ImageSet(spriteIndex))
+        }   
+        if(!koma.ImageSet(spriteIndex))
         {
             Debug.LogError($"駒画像の設定に失敗:{pieceType} 座標: ({x},{y}), SpriteIndex: {spriteIndex}");
+            Destroy(obj);
+            return;
         }
         
         koma.x = x;

@@ -17,6 +17,7 @@ public class HandManager : MonoBehaviour
     
     void Awake()
     {
+        awakeCount++;
         Debug.Log(
         $"[INIT] HandManager Awake実行回数: {awakeCount}, " +
         $"Object: {name}, Frame: {Time.frameCount}"
@@ -127,6 +128,7 @@ public class HandManager : MonoBehaviour
         }
         bool oldSide = koma.isBlack;
         int side = GetSideIndex(isBlack);
+        koma.isBlack = isBlack;
         if (!koma.Demote())
         {
             koma.isBlack = oldSide;
